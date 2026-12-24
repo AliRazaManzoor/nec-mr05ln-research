@@ -1,0 +1,42 @@
+# Never add proprietary firmware or device-specific extraction output.
+*.bin
+*.dec
+*.ubi
+*.ubifs
+*.img
+*.lzma
+*.zip
+*.pdf
+*.log
+*.tmp
+*.bak
+
+# Local secrets and environment overrides.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Working directories from the original research machine.
+analysis/
+backups/
+build/
+decrypt fw/
+evidence/
+extracted_content/
+logs/
+pip-*/
+recovery/
+release/
+ubifs-root/
+untouched_repair/
+
+# Python and editor artefacts.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.idea/
+.vscode/

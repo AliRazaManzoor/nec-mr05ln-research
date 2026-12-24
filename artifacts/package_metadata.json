@@ -1,0 +1,139 @@
+{
+  "name": "NEC MR05LN WebUI IMEI repair FastBoot package",
+  "package_version": "1.4",
+  "built_local_date": "2026-12-22",
+  "device": "NEC MR05LN / Aterm, Qualcomm MDM9640",
+  "target": "system",
+  "flash_command": "fastboot flash system system_imei_webui.ubi",
+  "image": {
+    "file": "system_imei_webui.ubi",
+    "bytes": 106430464,
+    "sha256": "d8342bd591e1c438b0f3118a086381960d4079c2e4728c1b0a4e8b68ea024e6a",
+    "format": "UBI image containing rootfs UBIFS volume",
+    "ubi": {
+      "peb_size": 262144,
+      "leb_size": 253952,
+      "min_io_size": 4096,
+      "sub_page_size": 4096,
+      "vid_hdr_offset": 4096,
+      "volume_name": "rootfs",
+      "volume_id": 0,
+      "volume_type": "dynamic",
+      "volume_flags": "autoresize",
+      "image_seq": 1798000004,
+      "peb_count": 406,
+      "layout_peb_count": 2,
+      "data_peb_count": 404,
+      "rootfs_ubifs_bytes": 102596608,
+      "rootfs_ubifs_sha256": "9b50889788bdf2d3e42761001bb7bec5711b1ad52ae8747fc68f8b51c24e7ed7"
+    }
+  },
+  "base_firmware": {
+    "version": "official decrypted 4.3.1",
+    "system_component": "0004_system",
+    "system_component_bytes": 104071168,
+    "system_component_sha256": "5f4dd15dd6939254f833d8c572c56a9f7482a50f401fa602b24f32cab9b79844"
+  },
+  "rootfs_patch": {
+    "name": "MR05LN WebUI IMEI repair",
+    "version": "2026-12-22.2",
+    "worker_enhancement": "Adaptive factory-record location: scans the four 256 KiB slots in mtd9 and requires exactly two heav records. Supports the normal layout (offsets 0 and 524288) and the observed rotated layout (offsets 262144 and 786432).",
+    "installed": [
+      "etc/imei_webui/VERSION",
+      "etc/imei_webui/boot.sh",
+      "etc/imei_webui/worker.sh",
+      "etc/imei_webui/startup_hook.txt",
+      "etc/imei_webui/backup/menu.js.orig",
+      "etc/imei_webui/backup/necat-startup.sh.orig",
+      "usr/local/www/common/imei_repair.cgi",
+      "usr/local/www/common/.imei/busybox",
+      "usr/local/www/common/.imei/menu_inject.js",
+      "usr/local/www/common/menu.js (original + menu injection)",
+      "etc/necat-startup.sh (original + boot hook)"
+    ],
+    "payload_sha256": {
+      "worker.sh": "762fa98e6eeba1cd66d216d39aed410294d6e3914626834c13132ba00a64d8b8",
+      "boot.sh": "526a1980b6c1f7285d508f91b46fc9eeed4a861fca4b2a755cb369bf7bdcd95d",
+      "imei_repair.cgi": "55202e847de4f32519402907b33486d6556c214a112fad2c083b550059728fd7",
+      "menu_inject.js": "955a803e3739a4f4744c28f98c6b1f8c0f1c0ddd32ec15ae3d61d33875453838",
+      "startup_hook.txt": "cabd1ae88142168a8863490b79cc8b69bf0699f8f52c9688ad1f22833b6bc001"
+    },
+    "final_rootfs_file_sha256": {
+      "usr/local/www/common/menu.js": "bb06eb736f766c54a2439be136c0d887507a8eeb4071a739b733fb22460f20ba",
+      "etc/necat-startup.sh": "1d80a6851353b0af06455d3542d1d8a4b5927961f8a55601772d4a74b62ee190"
+    }
+  },
+  "network_and_update_tweaks": {
+    "version": "2026-12-22.3",
+    "entrypoint": "/etc/roam_ca_update.sh",
+    "entrypoint_sha256": "39b621f66e84c3a87f80d4bab61dda20b1118fc3c7e2398542cfa5e8182b887f",
+    "entrypoint_mode": "0755",
+    "startup_order": "Called from /etc/necat-startup.sh immediately before /etc/efs_update.sh, after config_extract has created /config/rt_config and before sysmgr/services read it.",
+    "runtime_config": {
+      "file": "/config/rt_config",
+      "scm_roaming": "  roaming enable",
+      "software_update": "auto-version-up block: update mode all-manual"
+    },
+    "modem_nv": {
+      "/nv/item_files/modem/lte/common/ca_disable": {
+        "source": "/etc/nv_files/ca_enable",
+        "bytes_hex": "00",
+        "meaning": "carrier aggregation enabled"
+      },
+      "/nv/item_files/modem/lte/common/roaming_enable": {
+        "source": "/etc/nv_files/roaming_enable",
+        "bytes_hex": "01000000",
+        "meaning": "roaming enabled"
+      }
+    },
+    "carrier_policy": "efs_update.sh sees the new roaming enable line and selects /etc/nv_files/carrier_policy_roaming_enable.xml (SHA-256 ab59ca7d1cf5c80ae7140d31f754e78c1744fa759d0249c88a789f7b26083205).",
+    "config_bootstrap": "If /config/rt_config is absent (the live unit had no /tiny/config.har after flashing), the hook creates it from /var/volatile/etc/default_rt.config or /etc/default_rt.config before applying the edits.",
+    "runtime_ca_control": "uqdiagcmd ca-control enable",
+    "simulated_boot_test": true,
+    "idempotent_second_run": true,
+    "flash_boot_validated_on_device": false
+  },
+  "one_click_launcher": {
+    "file": "flash_fb.cmd",
+    "automatic_access_key": true,
+    "flashes_only_system": true,
+    "reboots_on_success": true,
+    "checks_image_sha256": true,
+    "checks_product": "MDM9640",
+    "command_order": "verify image sha256; wait for one fastboot device; send access key; check product MDM9640; flash system; reboot",
+    "check_only_argument": "--check-only"
+  },
+  "factory_restore_package": {
+    "folder": "factory pkg",
+    "launcher": "factory pkg/flash_factory.cmd",
+    "verifier": "factory pkg/verify_factory.ps1",
+    "manifest": "factory pkg/factory_flash_manifest.json",
+    "source_container": "factory pkg/mr05ln_4_3_1.dec",
+    "source_sha256": "7231171dd844d4817f601cc14790146f9f5df83cddd661403d4fb60b30a2017a",
+    "unique_decompressed_payloads": 8,
+    "fastboot_targets": 14,
+    "total_transfer_bytes": 311361284,
+    "destructive": true,
+    "flashes_stock_system": true,
+    "removes_custom_rootfs_and_webui_imei_patch": true,
+    "flashes_efs_factory_mibib_or_other_absent_partitions": false,
+    "flashes_fwinfo_metadata_record": false,
+    "check_only_argument": "--check-only",
+    "check_only_tested": true,
+    "flashed_on_device_during_build": false
+  },
+  "validation": {
+    "image_round_trip_extracted": true,
+    "symlink_integrity": true,
+    "setuid_and_executable_modes": true,
+    "payload_hashes_verified": true,
+    "normal_and_rotated_factory_layout_detection_tested": true,
+    "roaming_ca_update_hook_simulated_with_fake_diagefs": true,
+    "corrected_hook_verified_live_after_reboot": true,
+    "uqdiagcmd_ca_control_enable_live_rc": 0,
+    "final_combined_hook_flashed_on_device": false,
+    "launcher_check_only_passed": true,
+    "flashed_on_device_during_build": false,
+    "indicator_note": "The stock MR05LN UI contains only stat_lte.png (30x28 LTE bitmap) and no 4G+/LTE+ asset or string. Enabling CA cannot add a 4G+ indicator that the firmware does not implement; the indicator remains LTE."
+  }
+}
